@@ -4,7 +4,6 @@ import './App.css'
 
 function App() {
   const [todoText, setTodoText] = useState('')
-  const newTodoId = useRef(1)
   const [todos, setTodos] = useState([])
 
   return (
@@ -58,9 +57,8 @@ function App() {
             type="button"
             className="btn btn-soft"
             onClick={() => {
-              setTodos((todos) => [...todos, {id: newTodoId.current, text: todoText, completed: false}])
+              setTodos((todos) => [...todos, {id: crypto.randomUUID(), text: todoText, completed: false}])
               setTodoText('')
-              newTodoId.current += 1
             }}
           >
             Add
