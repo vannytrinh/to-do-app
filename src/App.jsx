@@ -18,8 +18,8 @@ function App() {
     localStorage.setItem('todos', JSON.stringify(todos));
   }, [todos]);
   
-  function handleAddTask() {
-    setTodos((todos) => [...todos, {id: crypto.randomUUID(), text: todoText, completed: false}])
+  function handleCreateTask() {
+    setTodos((todos) => [...todos, {id: crypto.randomUUID(), text: todoText, completed: false, createdAt: Date.now()}])
     setTodoText('')
   }
 
@@ -41,26 +41,34 @@ function App() {
 
         <ul className="list bg-base-200 rounded-box min-h-50 w-150">
           {todos.map((todo) => (
-            <li key={todo.id} className="list-row">
+            <li key={todo.id} className="group list-row flex flex-col gap-1 w-full">
 
-              <input 
-                type="checkbox" 
-                className="checkbox checkbox-xs" 
-                checked={Boolean(todo.completed)}
-                onChange={() => handleToggleTask(todo.id)}
-              />
+              <div className="flex items-center gap-3 w-full">
+                <input 
+                  type="checkbox" 
+                  className="checkbox checkbox-xs" 
+                  checked={Boolean(todo.completed)}
+                  onChange={() => handleToggleTask(todo.id)}
+                />
 
-              <span className={todo.completed ? "line-through opacity-50" : ""}>
-                {todo.text}
-              </span>
+                <span className={todo.completed ? "line-through opacity-50" : ""}>
+                  {todo.text}
+                </span>
 
-              <button
-                type="button"
-                className="btn btn-ghost btn-xs btn-square"
-                onClick={() => handleDeleteTask(todo.id)}
-              >
-                <X className="h-4 w-4" />
-              </button>
+                <button
+                  type="button"
+                  className="btn btn-ghost btn-xs btn-square ml-auto"
+                  onClick={() => handleDeleteTask(todo.id)}
+                >
+                  <X className="h-4 w-4" />
+                </button>
+              </div>
+
+              {todo.createdAt && (
+                <p className="text-xs opacity-60 pl-6 hidden group-hover:inline">
+                  Created: {new Date(todo.createdAt).toLocaleString()}
+                </p>
+              )}
 
             </li>
           ))}
@@ -77,7 +85,7 @@ function App() {
           <button
             type="button"
             className="btn btn-soft"
-            onClick={handleAddTask}
+            onClick={handleCreateTask}
           >
             Add
           </button>
