@@ -1,10 +1,35 @@
-import { useRef, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { X } from "lucide-react"
 import './App.css'
 
 function App() {
   const [todoText, setTodoText] = useState('')
-  const [todos, setTodos] = useState([])
+  const [todos, setTodos] = useState(() => {
+    try {
+      const raw = localStorage.getItem("todos");
+      const parsed = raw ? JSON.parse(raw) : [];
+      return Array.isArray(parsed) ? parsed : [];
+    } catch {
+      return []
+    }
+  })
+
+  useEffect(() => {
+    localStorage.setItem('todos', JSON.stringify(todos));
+  }, [todos]);
+  
+  function handleAddTask() {
+    setTodos((todos) => [...todos, {id: crypto.randomUUID(), text: todoText, completed: false}])
+    setTodoText('')
+  }
+
+  function handleToggleTask(TaskId) {
+    setTodos((prev) => prev.map((item) => item.id === TaskId ? {...item, completed: !item.completed} : item))
+  }
+
+  function handleDeleteTask(TaskId) {
+    setTodos((prev) => prev.filter((item) => item.id !== TaskId))
+  }
 
   return (
     <>
@@ -22,10 +47,9 @@ function App() {
                 type="checkbox" 
                 className="checkbox checkbox-xs" 
                 checked={Boolean(todo.completed)}
-                onChange={() => {
-                  setTodos((prev) => prev.map((item) => item.id === todo.id ? {...item, completed: !item.completed} : item))
-                }}
+                onChange={() => handleToggleTask(todo.id)}
               />
+
               <span className={todo.completed ? "line-through opacity-50" : ""}>
                 {todo.text}
               </span>
@@ -33,13 +57,10 @@ function App() {
               <button
                 type="button"
                 className="btn btn-ghost btn-xs btn-square"
-                onClick={() => { 
-                  setTodos((prev) => prev.filter((item) => item.id !== todo.id))
-                }}
+                onClick={() => handleDeleteTask(todo.id)}
               >
                 <X className="h-4 w-4" />
               </button>
-
 
             </li>
           ))}
@@ -56,10 +77,7 @@ function App() {
           <button
             type="button"
             className="btn btn-soft"
-            onClick={() => {
-              setTodos((todos) => [...todos, {id: crypto.randomUUID(), text: todoText, completed: false}])
-              setTodoText('')
-            }}
+            onClick={handleAddTask}
           >
             Add
           </button>
