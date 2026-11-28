@@ -2,7 +2,7 @@ import { useRef, useState } from 'react'
 import './App.css'
 
 function App() {
-  const [task, setTask] = useState({id: '', text: ''})
+  const [task, setTask] = useState({id: '', text: '', completed: false})
   const newTaskId = useRef(1)
   const [todos, setTodos] = useState([])
 
@@ -17,7 +17,17 @@ function App() {
         <ul className="list bg-base-200 rounded-box min-h-50 w-150">
           {todos.map((todo) => (
             <li key={todo.id} className="list-row">
-              {todo.text}
+              <input 
+                type="checkbox" 
+                className="checkbox checkbox-xs" 
+                checked={Boolean(todo.completed)}
+                onChange={() => {
+                  setTodos((prev) => prev.map((item) => todo.id === item.id ? {...item, completed: !item.completed} : item))
+                }}
+              />
+              <span className={todo.completed ? "line-through opacity-50" : ""}>
+                {todo.text}
+              </span>
             </li>
           ))}
         </ul>
@@ -27,7 +37,7 @@ function App() {
             type="text" 
             className="input input-bordered flex-1"
             value={task.text}
-            onChange={(e) => setTask({id: newTaskId.current, text: e.target.value})}
+            onChange={(e) => setTask({id: newTaskId.current, text: e.target.value, completed: false})}
           />
 
           <button
@@ -36,7 +46,7 @@ function App() {
             onClick={() => {
               newTaskId.current += 1
               setTodos((todos) => [...todos, task])
-              setTask({id: '', text: ''})
+              setTask({id: '', text: '', completed: false})
             }}
           >
             Add
