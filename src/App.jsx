@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react'
+import { X } from "lucide-react"
 import './App.css'
 
 function App() {
@@ -17,17 +18,30 @@ function App() {
         <ul className="list bg-base-200 rounded-box min-h-50 w-150">
           {todos.map((todo) => (
             <li key={todo.id} className="list-row">
+
               <input 
                 type="checkbox" 
                 className="checkbox checkbox-xs" 
                 checked={Boolean(todo.completed)}
                 onChange={() => {
-                  setTodos((prev) => prev.map((item) => todo.id === item.id ? {...item, completed: !item.completed} : item))
+                  setTodos((prev) => prev.map((item) => item.id === todo.id ? {...item, completed: !item.completed} : item))
                 }}
               />
               <span className={todo.completed ? "line-through opacity-50" : ""}>
                 {todo.text}
               </span>
+
+              <button
+                type="button"
+                className="btn btn-ghost btn-xs btn-square"
+                onClick={() => { 
+                  setTodos((prev) => prev.filter((item) => item.id !== todo.id))
+                }}
+              >
+                <X className="h-4 w-4" />
+              </button>
+
+
             </li>
           ))}
         </ul>
