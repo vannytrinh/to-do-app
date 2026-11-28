@@ -24,11 +24,23 @@ function App() {
   }
 
   function handleToggleTask(TaskId) {
-    setTodos((prev) => prev.map((item) => item.id === TaskId ? {...item, completed: !item.completed} : item))
+    setTodos((prev) => 
+      prev.map((item) => {
+        if (item.id !== TaskId) return item
+        
+        return {
+          ...item, completed: !item.completed, completedAt: !item.completed ? Date.now() : null
+        }
+      })
+    )
   }
 
   function handleDeleteTask(TaskId) {
     setTodos((prev) => prev.filter((item) => item.id !== TaskId))
+  }
+
+  function formatTimestamps(date) {
+    return new Date(date).toLocaleString()
   }
 
   return (
@@ -65,7 +77,12 @@ function App() {
 
                 {todo.createdAt && (
                   <p className="text-xs opacity-60 pl-6 hidden group-hover:block">
-                    Created: {new Date(todo.createdAt).toLocaleString()}
+                    Created: {formatTimestamps(todo.createdAt)}
+                  </p>
+                )}
+                {todo.completed && todo.completedAt && (
+                  <p className="text-xs opacity-60 pl-6 hidden group-hover:block">
+                    Completed: {formatTimestamps(todo.completedAt)}
                   </p>
                 )}
 
