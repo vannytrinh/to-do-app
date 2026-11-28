@@ -33,62 +33,62 @@ function App() {
 
   return (
     <>
-      <section id="todo-app"
-        className="min-h-dvh flex flex-col items-center gap-6">
-        <div>
-          <h1 className="text-5xl font-bold my-6"> ₊˚ ✧ ━━━⊱⋆ My To Do List ⋆⊰━━━ ✧ ₊˚</h1>
-        </div>
+      <section className="min-h-dvh flex flex-col items-center gap-6">
 
-        <ul className="list bg-base-200 rounded-box min-h-50 w-150">
-          {todos.map((todo) => (
-            <li key={todo.id} className="group list-row flex flex-col gap-1 w-full">
+        <h1 className="text-5xl font-bold my-6"> ₊˚ ✧ ━━━⊱⋆ My To Do List ⋆⊰━━━ ✧ ₊˚</h1>
 
-              <div className="flex items-center gap-3 w-full">
-                <input 
-                  type="checkbox" 
-                  className="checkbox checkbox-xs" 
-                  checked={Boolean(todo.completed)}
-                  onChange={() => handleToggleTask(todo.id)}
-                />
+        <div className="w-1/3 min-w-80 flex flex-col gap-6">
+          <ul className="list bg-base-200 rounded-box min-h-48">
+            {todos.map((todo) => (
+              <li key={todo.id} className="group list-row flex flex-col gap-1 w-full">
 
-                <span className={todo.completed ? "line-through opacity-50" : ""}>
-                  {todo.text}
-                </span>
+                <div className="flex items-center gap-3 w-full">
+                  <input 
+                    type="checkbox" 
+                    className="checkbox checkbox-xs" 
+                    checked={Boolean(todo.completed)}
+                    onChange={() => handleToggleTask(todo.id)}
+                  />
 
-                <button
-                  type="button"
-                  className="btn btn-ghost btn-xs btn-square ml-auto"
-                  onClick={() => handleDeleteTask(todo.id)}
-                >
-                  <X className="h-4 w-4" />
-                </button>
-              </div>
+                  <span className={todo.completed ? "line-through opacity-50 flex-1 min-w-0 break-words" : ""}>
+                    {todo.text}
+                  </span>
 
-              {todo.createdAt && (
-                <p className="text-xs opacity-60 pl-6 hidden group-hover:inline">
-                  Created: {new Date(todo.createdAt).toLocaleString()}
-                </p>
-              )}
+                  <button
+                    type="button"
+                    className="btn btn-ghost btn-xs btn-square ml-auto"
+                    onClick={() => handleDeleteTask(todo.id)}
+                  >
+                    <X className="h-4 w-4" />
+                  </button>
+                </div>
 
-            </li>
-          ))}
-        </ul>
+                {todo.createdAt && (
+                  <p className="text-xs opacity-60 pl-6 hidden group-hover:block">
+                    Created: {new Date(todo.createdAt).toLocaleString()}
+                  </p>
+                )}
 
-        <div className="flex items-center gap-2 w-150">
-          <input 
-            type="text" 
-            className="input input-bordered flex-1"
-            value={todoText}
-            onChange={(e) => setTodoText(e.target.value)}
-          />
+              </li>
+            ))}
+          </ul>
 
-          <button
-            type="button"
-            className="btn btn-soft"
-            onClick={handleCreateTask}
-          >
-            Add
-          </button>
+          <div className="flex items-center gap-2">
+            <input 
+              type="text" 
+              className="input input-bordered flex-1"
+              value={todoText}
+              onChange={(e) => setTodoText(e.target.value)}
+            />
+
+            <button
+              type="button"
+              className="btn btn-soft"
+              onClick={handleCreateTask}
+            >
+              Add
+            </button>
+          </div>
         </div>
         
       </section>
