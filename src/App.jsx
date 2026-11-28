@@ -39,7 +39,7 @@ function App() {
     setTodos((prev) => prev.filter((item) => item.id !== TaskId))
   }
 
-  function formatTimestamps(date) {
+  function formatTimestamp(date) {
     return new Date(date).toLocaleString()
   }
 
@@ -51,43 +51,48 @@ function App() {
 
         <div className="w-1/3 min-w-80 flex flex-col gap-6">
           <ul className="list bg-base-200 rounded-box min-h-48">
-            {todos.map((todo) => (
-              <li key={todo.id} className="group list-row flex flex-col gap-1 w-full">
+            {todos.map((todo) => {
 
-                <div className="flex items-center gap-3 w-full">
-                  <input 
-                    type="checkbox" 
-                    className="checkbox checkbox-xs" 
-                    checked={Boolean(todo.completed)}
-                    onChange={() => handleToggleTask(todo.id)}
-                  />
+              const timestamps = [
+                todo.createdAt && `Created: ${formatTimestamp(todo.createdAt)}`,
+                todo.completed &&
+                  todo.completedAt &&
+                  `Completed: ${formatTimestamp(todo.completedAt)}`,
+              ].filter(Boolean)
 
-                  <span className={todo.completed ? "line-through opacity-50 flex-1 min-w-0 break-words" : ""}>
-                    {todo.text}
-                  </span>
+              return (
+                <li key={todo.id} className="group list-row flex flex-col gap-1 w-full">
 
-                  <button
-                    type="button"
-                    className="btn btn-ghost btn-xs btn-square ml-auto"
-                    onClick={() => handleDeleteTask(todo.id)}
-                  >
-                    <X className="h-4 w-4" />
-                  </button>
-                </div>
+                  <div className="flex items-center gap-3 w-full">
+                    <input 
+                      type="checkbox" 
+                      className="checkbox checkbox-xs" 
+                      checked={Boolean(todo.completed)}
+                      onChange={() => handleToggleTask(todo.id)}
+                    />
 
-                {todo.createdAt && (
-                  <p className="text-xs opacity-60 pl-6 hidden group-hover:block">
-                    Created: {formatTimestamps(todo.createdAt)}
-                  </p>
-                )}
-                {todo.completed && todo.completedAt && (
-                  <p className="text-xs opacity-60 pl-6 hidden group-hover:block">
-                    Completed: {formatTimestamps(todo.completedAt)}
-                  </p>
-                )}
+                    <span className={`flex-1 min-w-0 break-words ${todo.completed ? "line-through opacity-50" : ""}`}>
+                      {todo.text}
+                    </span>
 
-              </li>
-            ))}
+                    <button
+                      type="button"
+                      className="btn btn-ghost btn-xs btn-square ml-auto"
+                      onClick={() => handleDeleteTask(todo.id)}
+                    >
+                      <X className="h-4 w-4" />
+                    </button>
+                  </div>
+
+                  {timestamps.length > 0 && (
+                    <p className="text-xs opacity-60 pl-6 hidden group-hover:block whitespace-pre-line">
+                      {timestamps.join("\n")}
+                    </p>
+                  )}
+
+                </li>
+              )
+            })}
           </ul>
 
           <div className="flex items-center gap-2">
