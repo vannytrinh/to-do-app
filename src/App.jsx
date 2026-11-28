@@ -3,8 +3,8 @@ import { X } from "lucide-react"
 import './App.css'
 
 function App() {
-  const [task, setTask] = useState({id: '', text: '', completed: false})
-  const newTaskId = useRef(1)
+  const [todoText, setTodoText] = useState('')
+  const newTodoId = useRef(1)
   const [todos, setTodos] = useState([])
 
   return (
@@ -50,17 +50,17 @@ function App() {
           <input 
             type="text" 
             className="input input-bordered flex-1"
-            value={task.text}
-            onChange={(e) => setTask({id: newTaskId.current, text: e.target.value, completed: false})}
+            value={todoText}
+            onChange={(e) => setTodoText(e.target.value)}
           />
 
           <button
             type="button"
             className="btn btn-soft"
             onClick={() => {
-              newTaskId.current += 1
-              setTodos((todos) => [...todos, task])
-              setTask({id: '', text: '', completed: false})
+              setTodos((todos) => [...todos, {id: newTodoId.current, text: todoText, completed: false}])
+              setTodoText('')
+              newTodoId.current += 1
             }}
           >
             Add
