@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { X } from "lucide-react"
+import { X, Star } from "lucide-react"
 import './App.css'
 
 function App() {
@@ -19,7 +19,13 @@ function App() {
   }, [todos]);
   
   function handleCreateTask() {
-    setTodos((todos) => [...todos, {id: crypto.randomUUID(), text: todoText, completed: false, createdAt: Date.now()}])
+    setTodos((todos) => [...todos, {
+      id: crypto.randomUUID(), 
+      text: todoText, 
+      completed: false, 
+      favorited: false,
+      createdAt: Date.now()
+    }])
     setTodoText('')
   }
 
@@ -34,6 +40,19 @@ function App() {
       })
     )
   }
+
+  function handleToggleFavorite(TaskId) {
+    setTodos((prev) => 
+      prev.map((item) => {
+        if (item.id !== TaskId) return item
+
+        return {
+          ...item, favorited: !item.favorited
+        }
+      })
+    )
+  }
+
 
   function handleDeleteTask(TaskId) {
     setTodos((prev) => prev.filter((item) => item.id !== TaskId))
@@ -74,6 +93,14 @@ function App() {
                     <span className={`flex-1 min-w-0 break-words ${todo.completed ? "line-through opacity-50" : ""}`}>
                       {todo.text}
                     </span>
+
+                    <button
+                      type="button"
+                      className="btn btn-ghost btn-xs btn-square ml-auto"
+                      onClick={() => handleToggleFavorite(todo.id)}
+                    >
+                      <Star className="h-4 w-4" fill={todo.favorited ? "currentColor" : "none"} />
+                    </button>
 
                     <button
                       type="button"
