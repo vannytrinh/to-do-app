@@ -17,6 +17,7 @@ const filterSections = [
 
 function App() {
   const [todoText, setTodoText] = useState('')
+  // Retrieve stored todo list if available
   const [todos, setTodos] = useState(() => {
     try {
       const raw = localStorage.getItem("todos");
@@ -33,6 +34,7 @@ function App() {
     notFavorited: true
   })
 
+  // Store todo list on change
   useEffect(() => {
     localStorage.setItem('todos', JSON.stringify(todos));
   }, [todos]);
@@ -86,6 +88,7 @@ function App() {
     }))
   }
 
+  // Builds an OR-combined predicate function of all the active filters per section
   function buildFilterSectionPredicates() {
     const predicates = []
 
@@ -94,6 +97,7 @@ function App() {
         (option) => Boolean(filters[option.key])
       )
 
+      // No filter needed if none or all options are active
       if (activeOptions.length == 0 || activeOptions.length === section.filterOptions.length) {
         continue;
       }
@@ -122,6 +126,7 @@ function App() {
 
         <div className="w-1/3 min-w-80 flex flex-col gap-6">
 
+          {/* Filter Button */}
           <div className="flex justify-end">
             <div className="dropdown dropdown-end">
               <div tabIndex={0} role="button" className="btn btn-xs">Filter</div>
@@ -150,6 +155,7 @@ function App() {
             </div>
           </div>
 
+          {/* Todo List Display */}
           <ul className="list bg-base-200 rounded-box min-h-48">
             {applyFilters().map((todo) => {
 
@@ -203,6 +209,7 @@ function App() {
             })}
           </ul>
 
+          {/* Add Todo Input */}
           <div className="flex items-center gap-2">
             <input 
               type="text" 
