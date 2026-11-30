@@ -13,6 +13,10 @@ function App() {
       return []
     }
   })
+  const [filters, setFilters] = useState({
+    completed: false, 
+    favorited: false
+  })
 
   useEffect(() => {
     localStorage.setItem('todos', JSON.stringify(todos));
@@ -53,13 +57,33 @@ function App() {
     )
   }
 
-
   function handleDeleteTask(TaskId) {
     setTodos((prev) => prev.filter((item) => item.id !== TaskId))
   }
 
   function formatTimestamp(date) {
     return new Date(date).toLocaleString()
+  }
+
+  function handleToggleFilter(filterKey) {
+    setFilters((prev) => ({
+      ...prev, [filterKey] : !prev[filterKey]
+    }))
+  }
+
+  function filterToDos(todosInput, filterKey) { 
+    return todosInput.filter((todo) => todo[filterKey])
+  }
+
+  function applyFilters() {
+    let todosFiltered = [...todos]
+
+    for (const filterKey of Object.keys(filters)) {
+      if (filters[filterKey]) {
+        todosFiltered = filterToDos(todosFiltered, filterKey)
+      }
+    }
+    return todosFiltered
   }
 
   return (
@@ -69,8 +93,37 @@ function App() {
         <h1 className="text-5xl font-bold my-6"> ₊˚ ✧ ━━━⊱⋆ My To Do List ⋆⊰━━━ ✧ ₊˚</h1>
 
         <div className="w-1/3 min-w-80 flex flex-col gap-6">
+
+          <div className="flex justify-end">
+            <div className="dropdown dropdown-end">
+              <div tabIndex={0} role="button" className="btn btn-xs">Filter</div>
+              <ul tabIndex={-1} className="dropdown-content menu bg-base-100 rounded-box z-1 w-52 p-2 shadow-sm">
+                <li> 
+                  <div>
+                    <input 
+                      type="checkbox" 
+                      className="checkbox checkbox-xs"
+                      checked={Boolean(filters.favorited)}
+                      onChange={() => handleToggleFilter("favorited")}
+                    />
+                    <span>Favorite</span>
+                  </div>
+                  <div>
+                    <input 
+                      type="checkbox" 
+                      className="checkbox checkbox-xs"
+                      checked={Boolean(filters.completed)}
+                      onChange={() => handleToggleFilter("completed")}
+                    />
+                    <span>Completed</span>
+                  </div>
+                  </li>
+              </ul>
+            </div>
+          </div>
+
           <ul className="list bg-base-200 rounded-box min-h-48">
-            {todos.map((todo) => {
+            {applyFilters().map((todo) => {
 
               const timestamps = [
                 todo.createdAt && `Created: ${formatTimestamp(todo.createdAt)}`,
