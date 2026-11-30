@@ -1,6 +1,19 @@
-import { useEffect, useState } from 'react'
+import { Fragment, useEffect, useState } from 'react'
 import { X, Star } from "lucide-react"
 import './App.css'
+
+const filterSections = [
+  {
+    sectionKey: "completed",
+    filterOptions: [{ key: "isCompleted", label: "Completed", matches: (todo) => Boolean(todo.completed) }, 
+      { key: "notCompleted", label: "Incomplete", matches: (todo) => !todo.completed }]
+  },
+  {
+    sectionKey: "favorited",
+    filterOptions: [{ key: "isFavorited", label: "Favorite", matches: (todo) => Boolean(todo.favorited)}, 
+      { key: "notFavorited", label: "Not Favorite", matches: (todo) => !todo.favorited }]
+  }
+]
 
 function App() {
   const [todoText, setTodoText] = useState('')
@@ -14,8 +27,10 @@ function App() {
     }
   })
   const [filters, setFilters] = useState({
-    completed: false, 
-    favorited: false
+    isCompleted: true, 
+    notCompleted: true,
+    isFavorited: true, 
+    notFavorited: true
   })
 
   useEffect(() => {
@@ -71,19 +86,32 @@ function App() {
     }))
   }
 
-  function filterToDos(todosInput, filterKey) { 
-    return todosInput.filter((todo) => todo[filterKey])
+  function buildFilterSectionPredicates() {
+    const predicates = []
+
+    for (const section of filterSections) {
+      const activeOptions = section.filterOptions.filter(
+        (option) => Boolean(filters[option.key])
+      )
+
+      if (activeOptions.length == 0 || activeOptions.length === section.filterOptions.length) {
+        continue;
+      }
+
+      predicates.push((todo) => activeOptions.some((option) => option.matches(todo)))
+    }
+
+    return predicates
   }
 
   function applyFilters() {
-    let todosFiltered = [...todos]
+    const activeFilterPredicates = buildFilterSectionPredicates()
 
-    for (const filterKey of Object.keys(filters)) {
-      if (filters[filterKey]) {
-        todosFiltered = filterToDos(todosFiltered, filterKey)
-      }
+    if (activeFilterPredicates.length === 0) {
+      return todos;
     }
-    return todosFiltered
+
+    return todos.filter((todo) => activeFilterPredicates.every((predicate) => predicate(todo)))
   }
 
   return (
@@ -98,26 +126,26 @@ function App() {
             <div className="dropdown dropdown-end">
               <div tabIndex={0} role="button" className="btn btn-xs">Filter</div>
               <ul tabIndex={-1} className="dropdown-content menu bg-base-100 rounded-box z-1 w-52 p-2 shadow-sm">
-                <li> 
-                  <div>
-                    <input 
-                      type="checkbox" 
-                      className="checkbox checkbox-xs"
-                      checked={Boolean(filters.favorited)}
-                      onChange={() => handleToggleFilter("favorited")}
-                    />
-                    <span>Favorite</span>
-                  </div>
-                  <div>
-                    <input 
-                      type="checkbox" 
-                      className="checkbox checkbox-xs"
-                      checked={Boolean(filters.completed)}
-                      onChange={() => handleToggleFilter("completed")}
-                    />
-                    <span>Completed</span>
-                  </div>
-                  </li>
+                {filterSections.map((section, index) => (
+
+                  <Fragment key={section.sectionKey}>
+                    {section.filterOptions.map((option) => (
+                      <li key={option.key}> 
+                          <div>
+                            <input 
+                              type="checkbox" 
+                              className="checkbox checkbox-xs"
+                              checked={Boolean(filters[option.key])}
+                              onChange={() => handleToggleFilter(option.key)}
+                            />
+                            <span>{option.label}</span>
+                          </div>
+                      </li>
+                    ))}
+
+                    {index < filterSections.length -1 && <div className="divider my-0"></div>}
+                  </Fragment>
+                ))}
               </ul>
             </div>
           </div>
