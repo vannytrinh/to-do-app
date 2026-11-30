@@ -136,7 +136,7 @@ function App() {
                   <Fragment key={section.sectionKey}>
                     {section.filterOptions.map((option) => (
                       <li key={option.key}> 
-                          <div>
+                          <label>
                             <input 
                               type="checkbox" 
                               className="checkbox checkbox-xs"
@@ -144,7 +144,7 @@ function App() {
                               onChange={() => handleToggleFilter(option.key)}
                             />
                             <span>{option.label}</span>
-                          </div>
+                          </label>
                       </li>
                     ))}
 
