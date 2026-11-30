@@ -1,4 +1,4 @@
-const FILTER_SCHEMA = [
+export const FILTER_SCHEMA = [
   {
     sectionKey: "completed",
     filterOptions: [{ key: "isCompleted", label: "Completed", matches: (todo) => Boolean(todo.completed) }, 
@@ -31,7 +31,7 @@ function buildFilterSectionPredicates(filters, filterSchema) {
     return predicates
 }
 
-function applyFilters(todos, filters, filterSchema = FILTER_SCHEMA) {
+export function applyFilters(todos, filters, filterSchema = FILTER_SCHEMA) {
     const activeFilterPredicates = buildFilterSectionPredicates(filters, filterSchema)
 
     if (activeFilterPredicates.length === 0) {
