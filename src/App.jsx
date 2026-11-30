@@ -1,6 +1,6 @@
 import { Fragment, useEffect, useState } from 'react'
 import { X, Star } from "lucide-react"
-import { FILTER_SCHEMA, applyFilters} from "./utils/filters"
+import { applyFilters} from "./utils/filters"
 import './App.css'
 
 function App() {
