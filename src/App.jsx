@@ -1,19 +1,7 @@
 import { Fragment, useEffect, useState } from 'react'
 import { X, Star } from "lucide-react"
+import { FILTER_SCHEMA, applyFilters} from "./utils/filters"
 import './App.css'
-
-const filterSections = [
-  {
-    sectionKey: "completed",
-    filterOptions: [{ key: "isCompleted", label: "Completed", matches: (todo) => Boolean(todo.completed) }, 
-      { key: "notCompleted", label: "Incomplete", matches: (todo) => !todo.completed }]
-  },
-  {
-    sectionKey: "favorited",
-    filterOptions: [{ key: "isFavorited", label: "Favorite", matches: (todo) => Boolean(todo.favorited)}, 
-      { key: "notFavorited", label: "Not Favorite", matches: (todo) => !todo.favorited }]
-  }
-]
 
 function App() {
   const [todoText, setTodoText] = useState('')
@@ -88,36 +76,6 @@ function App() {
     }))
   }
 
-  // Builds an OR-combined predicate function of all the active filters per section
-  function buildFilterSectionPredicates() {
-    const predicates = []
-
-    for (const section of filterSections) {
-      const activeOptions = section.filterOptions.filter(
-        (option) => Boolean(filters[option.key])
-      )
-
-      // No filter needed if none or all options are active
-      if (activeOptions.length == 0 || activeOptions.length === section.filterOptions.length) {
-        continue;
-      }
-
-      predicates.push((todo) => activeOptions.some((option) => option.matches(todo)))
-    }
-
-    return predicates
-  }
-
-  function applyFilters() {
-    const activeFilterPredicates = buildFilterSectionPredicates()
-
-    if (activeFilterPredicates.length === 0) {
-      return todos;
-    }
-
-    return todos.filter((todo) => activeFilterPredicates.every((predicate) => predicate(todo)))
-  }
-
   return (
     <>
       <section className="min-h-dvh flex flex-col items-center gap-6">
@@ -157,7 +115,7 @@ function App() {
 
           {/* Todo List Display */}
           <ul className="list bg-base-200 rounded-box min-h-48">
-            {applyFilters().map((todo) => {
+            {applyFilters(todos, filters).map((todo) => {
 
               const timestamps = [
                 todo.createdAt && `Created: ${formatTimestamp(todo.createdAt)}`,
