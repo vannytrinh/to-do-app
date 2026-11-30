@@ -216,6 +216,11 @@ function App() {
               className="input input-bordered flex-1"
               value={todoText}
               onChange={(e) => setTodoText(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter") {
+                  handleCreateTask()
+                }
+              }}
             />
 
             <button
