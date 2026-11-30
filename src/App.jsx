@@ -1,6 +1,6 @@
 import { Fragment, useEffect, useState } from 'react'
 import { X, Star } from "lucide-react"
-import { applyFilters} from "./utils/filters"
+import { FILTER_SCHEMA, applyFilters} from "./utils/filters"
 import './App.css'
 
 function App() {
@@ -89,7 +89,7 @@ function App() {
             <div className="dropdown dropdown-end">
               <div tabIndex={0} role="button" className="btn btn-xs">Filter</div>
               <ul tabIndex={-1} className="dropdown-content menu bg-base-100 rounded-box z-1 w-52 p-2 shadow-sm">
-                {filterSections.map((section, index) => (
+                {FILTER_SCHEMA.map((section, index) => (
 
                   <Fragment key={section.sectionKey}>
                     {section.filterOptions.map((option) => (
@@ -106,7 +106,7 @@ function App() {
                       </li>
                     ))}
 
-                    {index < filterSections.length -1 && <div className="divider my-0"></div>}
+                    {index < FILTER_SCHEMA.length -1 && <div className="divider my-0"></div>}
                   </Fragment>
                 ))}
               </ul>
