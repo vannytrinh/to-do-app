@@ -1,7 +1,8 @@
 import { Fragment, useEffect, useState } from 'react'
-import { X, Star, Settings } from "lucide-react"
+import { Settings } from "lucide-react"
 import { FILTER_SCHEMA, applyFilters} from "./utils/filters"
 import { ICONS, SettingsModal } from './components/SettingsModal'  
+import { TodoItem } from './components/TodoItem'  
 import './App.css'
 
 function App() {
@@ -89,10 +90,6 @@ function App() {
     setTodos((prev) => prev.filter((item) => item.id !== TaskId))
   }
 
-  function formatTimestamp(date) {
-    return new Date(date).toLocaleString()
-  }
-
   function handleToggleFilter(filterKey) {
     setFilters((prev) => ({
       ...prev, [filterKey] : !prev[filterKey]
@@ -158,56 +155,15 @@ function App() {
 
           {/* Todo List Display */}
           <ul className="list bg-base-200 rounded-box min-h-48">
-            {applyFilters(todos, filters).map((todo) => {
-
-              const timestamps = [
-                todo.createdAt && `Created: ${formatTimestamp(todo.createdAt)}`,
-                todo.completed &&
-                  todo.completedAt &&
-                  `Completed: ${formatTimestamp(todo.completedAt)}`,
-              ].filter(Boolean)
-
-              return (
-                <li key={todo.id} className="group list-row flex flex-col gap-1 w-full">
-
-                  <div className="flex items-center gap-3 w-full">
-                    <input 
-                      type="checkbox" 
-                      className="checkbox checkbox-xs" 
-                      checked={Boolean(todo.completed)}
-                      onChange={() => handleToggleTask(todo.id)}
-                    />
-
-                    <span className={`flex-1 min-w-0 break-words ${todo.completed ? "line-through opacity-50" : ""}`}>
-                      {todo.text}
-                    </span>
-
-                    <button
-                      type="button"
-                      className="btn btn-ghost btn-xs btn-square ml-auto"
-                      onClick={() => handleToggleFavorite(todo.id)}
-                    >
-                      <Star className="h-4 w-4" fill={todo.favorited ? "currentColor" : "none"} />
-                    </button>
-
-                    <button
-                      type="button"
-                      className="btn btn-ghost btn-xs btn-square ml-auto"
-                      onClick={() => handleDeleteTask(todo.id)}
-                    >
-                      <X className="h-4 w-4" />
-                    </button>
-                  </div>
-
-                  {timestamps.length > 0 && (
-                    <p className="text-xs opacity-60 pl-6 hidden group-hover:block whitespace-pre-line">
-                      {timestamps.join("\n")}
-                    </p>
-                  )}
-
-                </li>
-              )
-            })}
+            {applyFilters(todos, filters).map((todo) => (
+              <TodoItem
+                key={todo.id}
+                todo={todo}
+                onToggle={handleToggleTask}
+                onFavorite={handleToggleFavorite}
+                onDelete={handleDeleteTask}
+              />
+            ))}
           </ul>
 
           {/* Add Todo Input */}
