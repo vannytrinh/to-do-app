@@ -1,6 +1,7 @@
 import { Fragment, useEffect, useState } from 'react'
-import { X, Star } from "lucide-react"
+import { X, Star, Settings, ClipboardList } from "lucide-react"
 import { FILTER_SCHEMA, applyFilters} from "./utils/filters"
+import { SettingsModal } from './components/SettingsModal'  
 import './App.css'
 
 function App() {
@@ -21,11 +22,27 @@ function App() {
     isFavorited: true, 
     notFavorited: true
   })
+  const [isSettingsOpen, setIsSettingsOpen] = useState(false)
+  // Retrieve stored settings if available
+  const [settings, setSettings] = useState(() => {
+    try {
+      const raw = localStorage.getItem("settings");
+      const parsed = raw ? JSON.parse(raw) : {};
+      return typeof parsed === "object" ? parsed : [];
+    } catch {
+      return {}
+    }
+  })
 
   // Store todo list on change
   useEffect(() => {
-    localStorage.setItem('todos', JSON.stringify(todos));
+    localStorage.setItem('todos', JSON.stringify(todos))
   }, [todos]);
+
+  // Store settings on change
+  useEffect(() => {
+    localStorage.setItem('settings', JSON.stringify(settings))
+  }, [settings]);
   
   function handleCreateTask() {
     setTodos((todos) => [...todos, {
@@ -76,14 +93,34 @@ function App() {
     }))
   }
 
+  function handleUpdateSettings(key, value) {
+    setSettings((prev) => ({
+      ...prev, [key] : value
+    }))
+  }
+
   return (
     <>
+      {/* Header */}
+      <div className="navbar bg-base-100 shadow-sm">
+        <div className="flex-none px-4">
+          <ClipboardList />
+        </div>
+        <div className="flex-1">
+          <p className="text-3xl font-bold px-2">
+            {settings["username"] ? `${settings["username"]}'s ` : "My "} Todos
+            </p>
+        </div>
+        <div className="flex-none">
+          <button className="btn btn-square btn-ghost"
+            onClick={() => setIsSettingsOpen(true)}>
+            <Settings />
+          </button>
+        </div>
+      </div>
+
       <section className="min-h-dvh flex flex-col items-center gap-6">
-
-        <h1 className="text-5xl font-bold my-6"> ₊˚ ✧ ━━━⊱⋆ My To Do List ⋆⊰━━━ ✧ ₊˚</h1>
-
-        <div className="w-1/3 min-w-80 flex flex-col gap-6">
-
+        <div className="w-1/3 min-w-80 flex flex-col gap-6 mt-8">
           {/* Filter Button */}
           <div className="flex justify-end">
             <div className="dropdown dropdown-end">
@@ -190,6 +227,13 @@ function App() {
             </button>
           </div>
         </div>
+
+        <SettingsModal 
+          isOpen={isSettingsOpen}
+          onClose={() => setIsSettingsOpen(false)}
+          settings={settings}
+          onUpdateSettings={handleUpdateSettings}
+        />
         
       </section>
     </>
