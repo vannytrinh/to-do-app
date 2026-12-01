@@ -68,7 +68,7 @@ function App() {
         if (item.id !== TaskId) return item
 
         return {
-          ...item, text: editedText
+          ...item, text: editedText, editedAt : Date.now()
         }
       })
     )

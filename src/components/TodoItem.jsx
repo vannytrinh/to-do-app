@@ -6,11 +6,12 @@ function formatTimestamp(date) {
 }
 
 export function TodoItem({todo, onEdit, onToggle, onFavorite, onDelete}) {
-    const [isEditting, setIsEditting] = useState(false)
+    const [isEditing, setisEditing] = useState(false)
     const [draftText, setDraftTask] = useState(todo.text)
 
     const timestamps = [
         todo.createdAt && `Created: ${formatTimestamp(todo.createdAt)}`,
+        todo.editedAt && `Edited: ${formatTimestamp(todo.editedAt)}`,
         todo.completed &&
             todo.completedAt &&
             `Completed: ${formatTimestamp(todo.completedAt)}`,
@@ -32,7 +33,7 @@ export function TodoItem({todo, onEdit, onToggle, onFavorite, onDelete}) {
             />
 
             {/* Task */}
-            {isEditting
+            {isEditing
             ? (
                <input 
                     type="text" 
@@ -42,7 +43,7 @@ export function TodoItem({todo, onEdit, onToggle, onFavorite, onDelete}) {
                     onKeyDown={(e) => {
                         if (e.key === "Enter") {
                             onEdit(todo.id, draftText)
-                            setIsEditting((prev) => !prev)
+                            setisEditing((prev) => !prev)
                         }
                     }}
                 /> 
@@ -68,14 +69,14 @@ export function TodoItem({todo, onEdit, onToggle, onFavorite, onDelete}) {
                 type="button"
                 className="btn btn-ghost btn-xs btn-square ml-auto"
                 onClick={ () => {
-                    isEditting 
+                    isEditing 
                     ? onEdit(todo.id, draftText)
                     : handleStartEdit()
 
-                    setIsEditting((prev) => !prev)
+                    setisEditing((prev) => !prev)
                 }}
             >
-                { isEditting ? <SavePen className="h-4 w-4" /> : <Pencil className="h-4 w-4" />}
+                { isEditing ? <SavePen className="h-4 w-4" /> : <Pencil className="h-4 w-4" />}
             </button>
 
             {/* Delete (X) */}
