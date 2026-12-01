@@ -62,6 +62,18 @@ function App() {
     setTodoText('')
   }
 
+  function handleEditTask(TaskId, editedText) {
+    setTodos((prev) => 
+      prev.map((item) => {
+        if (item.id !== TaskId) return item
+
+        return {
+          ...item, text: editedText
+        }
+      })
+    )
+  }
+
   function handleToggleTask(TaskId) {
     setTodos((prev) => 
       prev.map((item) => {
@@ -159,6 +171,7 @@ function App() {
               <TodoItem
                 key={todo.id}
                 todo={todo}
+                onEdit={handleEditTask}
                 onToggle={handleToggleTask}
                 onFavorite={handleToggleFavorite}
                 onDelete={handleDeleteTask}

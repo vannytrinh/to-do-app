@@ -1,16 +1,24 @@
-import { X, Star } from "lucide-react"
+import { useState } from 'react'
+import { Trash, Star, Pencil, SavePen } from "lucide-react"
 
 function formatTimestamp(date) {
     return new Date(date).toLocaleString()
 }
 
-export function TodoItem({todo, onToggle, onFavorite, onDelete}) {
+export function TodoItem({todo, onEdit, onToggle, onFavorite, onDelete}) {
+    const [isEditting, setIsEditting] = useState(false)
+    const [draftText, setDraftTask] = useState(todo.text)
+
     const timestamps = [
         todo.createdAt && `Created: ${formatTimestamp(todo.createdAt)}`,
         todo.completed &&
             todo.completedAt &&
             `Completed: ${formatTimestamp(todo.completedAt)}`,
         ].filter(Boolean)
+
+    function handleStartEdit() {
+        setDraftTask(todo.text)
+    }
 
     return (
         <li key={todo.id} className="group list-row flex flex-col gap-1 w-full">
@@ -24,9 +32,27 @@ export function TodoItem({todo, onToggle, onFavorite, onDelete}) {
             />
 
             {/* Task */}
-            <span className={`flex-1 min-w-0 break-words ${todo.completed ? "line-through opacity-50" : ""}`}>
-                {todo.text}
-            </span>
+            {isEditting
+            ? (
+               <input 
+                    type="text" 
+                    className="input" 
+                    value={draftText}
+                    onChange={(e) => setDraftTask(e.target.value)}
+                    onKeyDown={(e) => {
+                        if (e.key === "Enter") {
+                            onEdit(todo.id, draftText)
+                            setIsEditting((prev) => !prev)
+                        }
+                    }}
+                /> 
+            )
+            : (
+                <span className={`flex-1 min-w-0 break-words ${todo.completed ? "line-through opacity-50" : ""}`}>
+                    {todo.text}
+                </span>
+            )
+            }      
 
             {/* Favorite (star) */}
             <button
@@ -37,13 +63,28 @@ export function TodoItem({todo, onToggle, onFavorite, onDelete}) {
                 <Star className="h-4 w-4" fill={todo.favorited ? "currentColor" : "none"} />
             </button>
 
+            {/* Edit */}
+            <button
+                type="button"
+                className="btn btn-ghost btn-xs btn-square ml-auto"
+                onClick={ () => {
+                    isEditting 
+                    ? onEdit(todo.id, draftText)
+                    : handleStartEdit()
+
+                    setIsEditting((prev) => !prev)
+                }}
+            >
+                { isEditting ? <SavePen className="h-4 w-4" /> : <Pencil className="h-4 w-4" />}
+            </button>
+
             {/* Delete (X) */}
             <button
                 type="button"
                 className="btn btn-ghost btn-xs btn-square ml-auto"
                 onClick={() => onDelete(todo.id)}
             >
-                <X className="h-4 w-4" />
+                <Trash className="h-4 w-4" />
             </button>
             </div>
 
