@@ -1,5 +1,15 @@
 import { useState } from 'react'
-import { X, User, Check, Pencil, ClipboardList} from "lucide-react"
+import { X, User, Check, Pencil, ClipboardList, Star, Sparkles, Heart, Bell, Pin, Crown} from "lucide-react"
+
+export const ICONS = {
+  list: ClipboardList,
+  star: Star,
+  sparkles: Sparkles,
+  heart: Heart,
+  bell: Bell,
+  pin: Pin,
+  crown: Crown,
+}
 
 export function SettingsModal({isOpen, onClose, settings, onUpdateSettings}) {
     const [draftUsername, setDraftUsername] = useState(() =>  
@@ -10,13 +20,14 @@ export function SettingsModal({isOpen, onClose, settings, onUpdateSettings}) {
     )
     const [draftingUsername, setDraftingUsername] = useState(false)
     const [draftingListname, setDraftingListname] = useState(false)
+    const SelectedIcon = ICONS[settings.icon] ?? ICONS.list
 
     if (!isOpen) return null
 
     return (
         <div>
             <dialog className="modal" open>
-                <div className="modal-box">
+                <div className="modal-box h-6/12">
                     <button 
                         type="button"
                         className="btn btn-sm btn-circle btn-ghost absolute right-2 top-2"
@@ -62,7 +73,7 @@ export function SettingsModal({isOpen, onClose, settings, onUpdateSettings}) {
                             >
                                 { draftingUsername ? <Check className="h-4 w-4"/> : <Pencil className="h-4 w-4"/>}
                             </button>
-                            </div>
+                        </div>
 
                         <label className="label text-sm">List Name</label>
                         
@@ -97,7 +108,37 @@ export function SettingsModal({isOpen, onClose, settings, onUpdateSettings}) {
                             >
                                 { draftingListname ? <Check className="h-4 w-4"/> : <Pencil className="h-4 w-4"/>}
                             </button>
+                        </div>
+
+                        <label className="label text-sm">Icon</label>
+                        
+                        <div className="flex items-center gap-2 w-full">
+                            <div className="dropdown dropdown-start">
+                                <div tabIndex={0} role="button" className="btn m-1">
+                                    < SelectedIcon />
+                                    <span>{settings.icon}</span>
+                                </div>
+                                <ul tabIndex={-1} className="dropdown-content menu bg-base-100 rounded-box z-1 w-52 p-2 shadow-sm">
+                                    <div className="overflow-y-auto max-h-36">
+                                        {Object.entries(ICONS).map(([key, IconComponent]) => ( 
+                                            <li key={key}>
+                                                <button
+                                                    type="button" 
+                                                    className={settings.icon === key ? "menu-active" : ""}
+                                                    onClick={() => {
+                                                        onUpdateSettings("icon", key)
+                                                        document.activeElement?.blur()
+                                                    }}
+                                                >  
+                                                    < IconComponent />
+                                                    <span>{key}</span>
+                                                </button>
+                                            </li> 
+                                        ))}
+                                    </div>
+                                </ul>
                             </div>
+                        </div>
 
                             
                             

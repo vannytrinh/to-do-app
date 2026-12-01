@@ -1,7 +1,7 @@
 import { Fragment, useEffect, useState } from 'react'
-import { X, Star, Settings, ClipboardList } from "lucide-react"
+import { X, Star, Settings } from "lucide-react"
 import { FILTER_SCHEMA, applyFilters} from "./utils/filters"
-import { SettingsModal } from './components/SettingsModal'  
+import { ICONS, SettingsModal } from './components/SettingsModal'  
 import './App.css'
 
 function App() {
@@ -27,6 +27,7 @@ function App() {
   const DEFAULT_SETTINGS = {
     username: "",
     listname: "Todos",
+    icon: "list"
   };
   const [settings, setSettings] = useState(() => {
     try {
@@ -37,6 +38,7 @@ function App() {
       return DEFAULT_SETTINGS
     }
   })
+  const HeaderIcon = ICONS[settings.icon] ?? ICONS.list
 
   // Store todo list on change
   useEffect(() => {
@@ -108,7 +110,7 @@ function App() {
       {/* Header */}
       <div className="navbar bg-base-100 shadow-sm">
         <div className="flex-none px-4">
-          <ClipboardList />
+          <HeaderIcon />
         </div>
         <div className="flex-1">
           <p className="text-3xl font-bold px-2">
