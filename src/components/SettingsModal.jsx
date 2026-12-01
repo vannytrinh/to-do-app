@@ -31,7 +31,7 @@ export function SettingsModal({isOpen, onClose, settings, onUpdateSettings}) {
                             <label className={`input flex-1 min-w-0 ${!draftingUsername ? "input-ghost bg-transparent border-none" : ""} `}>
                                 <User />
                                 <input 
-                                className={!draftingUsername ? "disabled:text-base-content pointer-events-none select-none cursor-default" : ""}
+                                className={!draftingUsername ? "disabled:text-base-content cursor-default" : ""}
                                 placeholder="Hello!"
                                 disabled={!draftingUsername}
                                 value={draftUsername}
@@ -39,6 +39,7 @@ export function SettingsModal({isOpen, onClose, settings, onUpdateSettings}) {
                                 onKeyDown={(e) => {
                                     if (e.key === "Enter") {
                                         onUpdateSettings("username", draftUsername)
+                                        setDraftingUsername(false)
                                     }
                                 }}>
                                 </input>
