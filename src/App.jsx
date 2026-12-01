@@ -24,13 +24,17 @@ function App() {
   })
   const [isSettingsOpen, setIsSettingsOpen] = useState(false)
   // Retrieve stored settings if available
+  const DEFAULT_SETTINGS = {
+    username: "",
+    listname: "Todos",
+  };
   const [settings, setSettings] = useState(() => {
     try {
       const raw = localStorage.getItem("settings");
       const parsed = raw ? JSON.parse(raw) : {};
-      return typeof parsed === "object" ? parsed : [];
+      return (parsed && typeof parsed === "object" && !Array.isArray(parsed)) ? { ...DEFAULT_SETTINGS, ...parsed } : DEFAULT_SETTINGS
     } catch {
-      return {}
+      return DEFAULT_SETTINGS
     }
   })
 
@@ -108,7 +112,7 @@ function App() {
         </div>
         <div className="flex-1">
           <p className="text-3xl font-bold px-2">
-            {settings["username"] ? `${settings["username"]}'s ` : "My "} Todos
+            {settings.username ? `${settings.username}'s ` : "My "} {settings.listname}
             </p>
         </div>
         <div className="flex-none">
